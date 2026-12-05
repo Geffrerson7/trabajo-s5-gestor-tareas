@@ -23,9 +23,30 @@ def tareas_de_ejemplo():
 def test_agregar_devuelve_la_tarea_y_la_pone_al_final():
     tareas = [{"id": 1, "titulo": "Estudiar", "hecha": False}]
     tarea = agregar(tareas, "Leer")
-    assert tarea == {"id": 2, "titulo": "Leer", "hecha": False}
+    assert tarea == {"id": 2, "titulo": "Leer", "hecha": False, "prioridad": "media"}
     assert tareas[-1] == tarea
     assert len(tareas) == 2
+
+
+def test_agregar_acepta_la_prioridad_y_la_guarda_en_minusculas():
+    tareas = []
+    tarea = agregar(tareas, "Leer", "  Alta ")
+    assert tarea["prioridad"] == "alta"
+    assert tareas[0]["prioridad"] == "alta"
+
+
+def test_agregar_prioridad_no_valida_da_error_y_no_agrega():
+    tareas = []
+    with pytest.raises(ValueError, match="La prioridad debe ser alta, media o baja"):
+        agregar(tareas, "Leer", "urgente")
+    assert tareas == []
+
+
+def test_agregar_prioridad_vacia_da_error_y_no_agrega():
+    tareas = []
+    with pytest.raises(ValueError, match="La prioridad debe ser alta, media o baja"):
+        agregar(tareas, "Leer", "   ")
+    assert tareas == []
 
 
 def test_agregar_quita_los_espacios_de_los_extremos():
