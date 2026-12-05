@@ -34,6 +34,7 @@ ACCIONES = {
     "/completar": ("completar", "completada"),
     "/eliminar": ("eliminar", "eliminada"),
     "/editar": ("editar", "editada"),
+    "/prioridad": ("cambiar_prioridad", "cambiada"),
     "/limpiar": ("limpiar_hechas", "borradas"),
 }
 
@@ -58,6 +59,11 @@ form { margin: 0; display: flex; gap: 10px; }
 .nueva { margin-bottom: 24px; }
 input { flex: 1; min-width: 0; font: inherit; padding: 10px 14px;
         border: 2px solid #C5D3E2; border-radius: 8px; }
+select { font: inherit; font-size: 18px; padding: 10px 14px;
+         border: 2px solid #C5D3E2; border-radius: 8px; background: #FFFFFF; }
+.filtros { margin: 0 0 16px; color: #52606D; }
+.filtros a { color: #1F4E79; }
+.filtros a.activo { font-weight: bold; text-decoration: none; }
 button, summary { font: inherit; font-size: 18px; padding: 10px 16px;
                   border: 2px solid #1F4E79; border-radius: 8px;
                   background: #1F4E79; color: #FFFFFF; cursor: pointer; }
@@ -118,6 +124,10 @@ def leer_argumentos(nombre, campos):
             raise ValueError(f"El id debe ser un número entero, no '{texto}'") from None
     if nombre in ("agregar", "editar"):
         argumentos.append(campos.get("titulo", ""))
+    if nombre == "agregar":
+        argumentos.append(campos.get("prioridad") or "media")
+    elif nombre == "cambiar_prioridad":
+        argumentos.append(campos.get("prioridad", ""))
     return argumentos
 
 
@@ -167,6 +177,12 @@ def construir_fila(tarea):
     titulo = html.escape(str(tarea.get("titulo", "")))
     clase = "tarea hecha" if tarea.get("hecha") else "tarea"
     oculto = f'<input type="hidden" name="id" value="{id_tarea}">'
+    prioridad_actual = tarea.get("prioridad", "media")
+    opciones = "".join(
+        f'<option value="{valor}"'
+        f'{" selected" if valor == prioridad_actual else ""}>{valor}</option>'
+        for valor in ("alta", "media", "baja")
+    )
     insignia = ""
     if "prioridad" in tarea:
         prioridad = html.escape(str(tarea["prioridad"]))
@@ -180,6 +196,10 @@ def construir_fila(tarea):
     <details>
       <summary>Editar</summary>
       <form method="post" action="/editar">{oculto}<input name="titulo" value="{titulo}"><button>Guardar</button></form>
+    </details>
+    <details>
+      <summary>Prioridad</summary>
+      <form method="post" action="/prioridad">{oculto}<select name="prioridad">{opciones}</select><button>Guardar</button></form>
     </details>
     <form method="post" action="/eliminar">{oculto}<button class="eliminar">Eliminar</button></form>
   </span>
@@ -215,8 +235,14 @@ def construir_pagina(lista, avisos):
 {bloques}
 <form class="nueva" method="post" action="/agregar">
   <input name="titulo" placeholder="Nueva tarea" autofocus>
+  <select name="prioridad">
+    <option value="alta">Alta</option>
+    <option value="media" selected>Media</option>
+    <option value="baja">Baja</option>
+  </select>
   <button>Agregar</button>
 </form>
+<p class="filtros">Filtrar: <a href="/">Todas</a> · <a href="/?prioridad=alta">Alta</a> · <a href="/?prioridad=media">Media</a> · <a href="/?prioridad=baja">Baja</a></p>
 <ul>{filas}</ul>
 <form class="limpiar" method="post" action="/limpiar"><button>Borrar hechas</button></form>
 <p class="pie">Esta página vuelve a cargar tareas.py cada vez que la recargas (F5).</p>
@@ -235,7 +261,7 @@ class Manejador(BaseHTTPRequestHandler):
             return
         with candado:
             avisos = []
-            _, error = cargar_modulo_tareas()
+            modulo, error = cargar_modulo_tareas()
             if error:
                 avisos.append(("error", f"tareas.py tiene un error: {error}"))
             if aviso and aviso not in avisos:
@@ -244,6 +270,16 @@ class Manejador(BaseHTTPRequestHandler):
             lista, error = leer_tareas()
             if error:
                 avisos.append(("error", error))
+            if modulo is not None:
+                filtro = parse_qs(
+                    urlsplit(self.path).query, keep_blank_values=True
+                ).get("prioridad", [None])[0]
+                if filtro is not None:
+                    try:
+                        lista = modulo.filtrar_por_prioridad(lista, filtro)
+                    except ValueError as error_filtro:
+                        avisos.append(("error", str(error_filtro)))
+                lista = modulo.ordenar_por_prioridad(lista)
             datos = construir_pagina(lista, avisos).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")

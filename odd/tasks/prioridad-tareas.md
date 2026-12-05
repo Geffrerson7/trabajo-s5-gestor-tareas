@@ -29,7 +29,7 @@ Feature: prioridad-tareas · Estado: en curso · Rama: main · Estrategia: commi
 - [x] T3 · S7, S9 · Implementar `ordenar_por_prioridad` · inline · commit: `feat: Ordenar tareas por prioridad`
 - [x] T4 · S8, S9 · Implementar `filtrar_por_prioridad` · inline · commit: `feat: Filtrar tareas por prioridad`
 - [x] T5 · S10 · Normalizar prioridad al cargar `tareas.json` antiguo · inline · commit: `feat: Cargar tareas antiguas con prioridad media`
-- [ ] T6 · S11-S16 *(opcional)* · Vista web: mostrar, elegir, cambiar, ordenar y filtrar · inline · commit: pendiente
+- [x] T6 · S11-S16 *(opcional)* · Vista web: mostrar, elegir, cambiar, ordenar y filtrar · inline · commit: `feat: Prioridad en la vista web`
 - [ ] T7 · S17 · Suite completa en verde, nota de S3 en `ai-log.md` · inline · commit: pendiente
 
 Riesgo por unidad: ninguna toca datos irrecuperables ni rompe contratos existentes (S3 añade un parámetro opcional y S10 solo normaliza al leer, con tests). `Risk: none` en T1-T5; T6 es UI sin efecto persistente nuevo.
@@ -39,3 +39,10 @@ Riesgo por unidad: ninguna toca datos irrecuperables ni rompe contratos existent
 - **L1** Pedido original, literal: "Implementa la feature que desribe @TAREA-B.md. Los criterios 1 a 10 y 17 son obligatorios; los de las vista web (11 a 16) son opcionales: hazlos solo si terminas los obligatorios."
 - **L2** Clasificado como sustancial: 17 criterios, tres funciones nuevas, cambio de firma de `agregar`, compatibilidad de formato persistido y vista web opcional. Se crea este documento antes de escribir código, sin documentos en `sdd/`.
 - **L3** Espejo en Engram pendiente: el servidor respondió degradado y `mem_save` no pudo resolver sesión autoritativa. Se conserva el documento local.
+- **L4** T1 (S1-S4): RED `4 failed, 24 passed` (falta el parámetro y la clave `prioridad` en el dict de S3); GREEN `28 passed`. Commit `a139728 feat: Agregar prioridad a las tareas nuevas`.
+- **L5** T2 (S5-S6): RED `ImportError: cannot import name 'cambiar_prioridad'`; GREEN `33 passed`. Commit `4ee21f1 feat: Cambiar la prioridad de una tarea`.
+- **L6** T3 (S7, S9): RED `ImportError: cannot import name 'ordenar_por_prioridad'`; GREEN `37 passed`. Commit `edb2f94 feat: Ordenar tareas por prioridad`.
+- **L7** T4 (S8, S9): RED `ImportError: cannot import name 'filtrar_por_prioridad'`; GREEN `42 passed`. Commit `fa7c208 feat: Filtrar tareas por prioridad`.
+- **L8** T5 (S10): RED `1 failed, 43 passed` (el archivo antiguo se leía sin `prioridad`); GREEN `44 passed`. Commit `0ed227a feat: Cargar tareas antiguas con prioridad media`.
+- **L9** T6 (S11-S16): verificado por HTTP en una copia temporal con `tareas.json` antiguo: la página abre con prioridad `media`, el formulario permite alta/media/baja, cambiar prioridad funciona, la lista se muestra ordenada, `tareas.json` conserva el orden de alta, los filtros `/?prioridad=` funcionan y `/?prioridad=urgente` muestra el aviso rojo exacto con todas las tareas.
+- **L10** T7 (S17): mapa criterio→test revisado (1-10 con al menos un test cada uno) y `python -m pytest` con `44 passed`. Nota de cambio de requisito anotada en `ai-log.md`.
