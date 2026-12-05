@@ -26,7 +26,7 @@ Feature: prioridad-tareas · Estado: en curso · Rama: main · Estrategia: commi
 
 - [x] T1 · S1-S4 · Validar prioridad y aceptarla en `agregar` (más actualizar el test de S3) · inline · commit: `feat: Agregar prioridad a las tareas nuevas`
 - [x] T2 · S5-S6 · Implementar `cambiar_prioridad` · inline · commit: `feat: Cambiar la prioridad de una tarea`
-- [ ] T3 · S7, S9 · Implementar `ordenar_por_prioridad` · inline · commit: pendiente
+- [x] T3 · S7, S9 · Implementar `ordenar_por_prioridad` · inline · commit: `feat: Ordenar tareas por prioridad`
 - [ ] T4 · S8, S9 · Implementar `filtrar_por_prioridad` · inline · commit: pendiente
 - [ ] T5 · S10 · Normalizar prioridad al cargar `tareas.json` antiguo · inline · commit: pendiente
 - [ ] T6 · S11-S16 *(opcional)* · Vista web: mostrar, elegir, cambiar, ordenar y filtrar · inline · commit: pendiente

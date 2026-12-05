@@ -137,6 +137,20 @@ def cambiar_prioridad(tareas, id_tarea, prioridad):
     return tarea
 
 
+def ordenar_por_prioridad(tareas):
+    """Devuelve una lista nueva con las tareas ordenadas por prioridad.
+
+    Reglas:
+    - Primero "alta", luego "media" y al final "baja".
+    - Las tareas con la misma prioridad mantienen el orden que tenían.
+    - Una tarea sin la clave "prioridad" cuenta como "media".
+    - La lista recibida no cambia.
+    """
+    return sorted(
+        tareas, key=lambda tarea: PRIORIDADES.index(tarea.get("prioridad", "media"))
+    )
+
+
 def limpiar_hechas(tareas):
     """Quita de la lista todas las tareas hechas y las devuelve.
 

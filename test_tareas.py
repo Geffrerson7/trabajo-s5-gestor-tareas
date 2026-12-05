@@ -12,6 +12,7 @@ from tareas import (
     editar,
     eliminar,
     limpiar_hechas,
+    ordenar_por_prioridad,
 )
 
 
@@ -237,6 +238,51 @@ def test_cambiar_prioridad_no_valida_da_error_y_no_cambia():
     with pytest.raises(ValueError, match="La prioridad debe ser alta, media o baja"):
         cambiar_prioridad(tareas, 1, "urgente")
     assert tareas == tareas_de_ejemplo()
+
+
+# ordenar_por_prioridad
+
+
+def test_ordenar_por_prioridad_pone_alta_media_baja():
+    tareas = [
+        {"id": 1, "titulo": "Baja", "hecha": False, "prioridad": "baja"},
+        {"id": 2, "titulo": "Media", "hecha": False, "prioridad": "media"},
+        {"id": 3, "titulo": "Alta", "hecha": False, "prioridad": "alta"},
+    ]
+    ordenadas = ordenar_por_prioridad(tareas)
+    assert [tarea["id"] for tarea in ordenadas] == [3, 2, 1]
+
+
+def test_ordenar_por_prioridad_mantiene_el_orden_entre_iguales():
+    tareas = [
+        {"id": 1, "titulo": "Alta 1", "hecha": False, "prioridad": "alta"},
+        {"id": 2, "titulo": "Media 1", "hecha": False, "prioridad": "media"},
+        {"id": 3, "titulo": "Alta 2", "hecha": False, "prioridad": "alta"},
+        {"id": 4, "titulo": "Baja 1", "hecha": False, "prioridad": "baja"},
+        {"id": 5, "titulo": "Media 2", "hecha": False, "prioridad": "media"},
+    ]
+    ordenadas = ordenar_por_prioridad(tareas)
+    assert [tarea["id"] for tarea in ordenadas] == [1, 3, 2, 5, 4]
+
+
+def test_ordenar_por_prioridad_no_cambia_la_lista_recibida():
+    tareas = [
+        {"id": 1, "titulo": "Baja", "hecha": False, "prioridad": "baja"},
+        {"id": 2, "titulo": "Alta", "hecha": False, "prioridad": "alta"},
+    ]
+    ordenadas = ordenar_por_prioridad(tareas)
+    assert [tarea["id"] for tarea in tareas] == [1, 2]
+    assert ordenadas is not tareas
+
+
+def test_ordenar_por_prioridad_sin_clave_cuenta_como_media():
+    tareas = [
+        {"id": 1, "titulo": "Baja", "hecha": False, "prioridad": "baja"},
+        {"id": 2, "titulo": "Vieja", "hecha": False},
+        {"id": 3, "titulo": "Alta", "hecha": False, "prioridad": "alta"},
+    ]
+    ordenadas = ordenar_por_prioridad(tareas)
+    assert [tarea["id"] for tarea in ordenadas] == [3, 2, 1]
 
 
 # limpiar_hechas
