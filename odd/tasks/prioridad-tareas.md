@@ -28,7 +28,7 @@ Feature: prioridad-tareas · Estado: en curso · Rama: main · Estrategia: commi
 - [x] T2 · S5-S6 · Implementar `cambiar_prioridad` · inline · commit: `feat: Cambiar la prioridad de una tarea`
 - [x] T3 · S7, S9 · Implementar `ordenar_por_prioridad` · inline · commit: `feat: Ordenar tareas por prioridad`
 - [x] T4 · S8, S9 · Implementar `filtrar_por_prioridad` · inline · commit: `feat: Filtrar tareas por prioridad`
-- [ ] T5 · S10 · Normalizar prioridad al cargar `tareas.json` antiguo · inline · commit: pendiente
+- [x] T5 · S10 · Normalizar prioridad al cargar `tareas.json` antiguo · inline · commit: `feat: Cargar tareas antiguas con prioridad media`
 - [ ] T6 · S11-S16 *(opcional)* · Vista web: mostrar, elegir, cambiar, ordenar y filtrar · inline · commit: pendiente
 - [ ] T7 · S17 · Suite completa en verde, nota de S3 en `ai-log.md` · inline · commit: pendiente
 

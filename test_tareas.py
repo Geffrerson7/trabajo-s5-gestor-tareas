@@ -5,6 +5,7 @@ Un test por cada regla del docstring de cada función.
 
 import pytest
 
+import almacen
 from tareas import (
     agregar,
     cambiar_prioridad,
@@ -371,3 +372,27 @@ def test_limpiar_hechas_en_lista_vacia_devuelve_lista_vacia():
     tareas = []
     assert limpiar_hechas(tareas) == []
     assert tareas == []
+
+
+# almacen.cargar
+
+
+def test_cargar_agrega_prioridad_media_a_las_tareas_sin_prioridad(tmp_path):
+    ruta = tmp_path / "tareas.json"
+    ruta.write_text(
+        '[{"id": 1, "titulo": "Vieja", "hecha": false}]', encoding="utf-8"
+    )
+    tareas = almacen.cargar(ruta)
+    assert tareas == [
+        {"id": 1, "titulo": "Vieja", "hecha": False, "prioridad": "media"}
+    ]
+
+
+def test_cargar_conserva_la_prioridad_que_ya_tiene_la_tarea(tmp_path):
+    ruta = tmp_path / "tareas.json"
+    ruta.write_text(
+        '[{"id": 1, "titulo": "Nueva", "hecha": false, "prioridad": "alta"}]',
+        encoding="utf-8",
+    )
+    tareas = almacen.cargar(ruta)
+    assert tareas[0]["prioridad"] == "alta"
