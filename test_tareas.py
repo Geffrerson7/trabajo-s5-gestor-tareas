@@ -5,7 +5,14 @@ Un test por cada regla del docstring de cada función.
 
 import pytest
 
-from tareas import agregar, completar, editar, eliminar, limpiar_hechas
+from tareas import (
+    agregar,
+    cambiar_prioridad,
+    completar,
+    editar,
+    eliminar,
+    limpiar_hechas,
+)
 
 
 def tareas_de_ejemplo():
@@ -194,6 +201,42 @@ def test_editar_no_cambia_si_la_tarea_esta_hecha():
     pendiente = editar(tareas, 1, "Repasar")
     assert hecha["hecha"] is True
     assert pendiente["hecha"] is False
+
+
+# cambiar_prioridad
+
+
+def test_cambiar_prioridad_cambia_la_prioridad_y_devuelve_la_tarea():
+    tareas = tareas_de_ejemplo()
+    tarea = cambiar_prioridad(tareas, 1, "alta")
+    assert tarea["prioridad"] == "alta"
+    assert tareas[0]["prioridad"] == "alta"
+
+
+def test_cambiar_prioridad_no_cambia_id_titulo_ni_hecha():
+    tareas = tareas_de_ejemplo()
+    tarea = cambiar_prioridad(tareas, 2, "baja")
+    assert (tarea["id"], tarea["titulo"], tarea["hecha"]) == (2, "Leer", True)
+
+
+def test_cambiar_prioridad_normaliza_mayusculas_y_espacios():
+    tareas = tareas_de_ejemplo()
+    tarea = cambiar_prioridad(tareas, 1, " Baja ")
+    assert tarea["prioridad"] == "baja"
+
+
+def test_cambiar_prioridad_id_inexistente_da_error():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="No existe la tarea 99"):
+        cambiar_prioridad(tareas, 99, "alta")
+    assert tareas == tareas_de_ejemplo()
+
+
+def test_cambiar_prioridad_no_valida_da_error_y_no_cambia():
+    tareas = tareas_de_ejemplo()
+    with pytest.raises(ValueError, match="La prioridad debe ser alta, media o baja"):
+        cambiar_prioridad(tareas, 1, "urgente")
+    assert tareas == tareas_de_ejemplo()
 
 
 # limpiar_hechas
